@@ -1,0 +1,137 @@
+---
+import type { landmarkBySlug } from '../data/nearbyLandmarks';
+import type { getLandmarkVisit } from '../data/landmarkVisit';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  landmark: NonNullable<ReturnType<typeof landmarkBySlug.get>>;
+  plan: NonNullable<ReturnType<typeof getLandmarkVisit>>;
+  lang: Lang;
+  mapUrl: string;
+  photo: string;
+  photoSource?: string;
+  commonsFile?: string;
+}
+
+const { landmark, plan, lang, mapUrl, photo, photoSource, commonsFile } = Astro.props;
+const en = lang === 'en';
+const sourceLabel = en ? 'Visit information' : 'معلومات الزيارة';
+const context = landmark.context[lang];
+const sentenceEnd = context.indexOf('. ');
+const stewardship = sentenceEnd === -1 ? context : context.slice(0, sentenceEnd + 1);
+const history = sentenceEnd === -1 ? landmark.intro[lang] : context.slice(sentenceEnd + 2);
+const mapLabel = en ? 'Open this landmark on Google Maps' : 'افتح خريطة المعلم على خرائط Google';
+---
+<section class="section landmark-details">
+  <div class="wrap detail-flow">
+    <div class="detail-grid" id="visit-overview">
+      <article class="card visit-card">
+        <h2>{en ? 'Explore' : 'استكشف المعلم'}</h2>
+        <p>{landmark.intro[lang]}</p>
+      </article>
+      <article class="card visit-card">
+        <h2>{en ? 'Visiting tips' : 'نصائح للزيارة'}</h2>
+        <p>{plan.advice[lang]}</p>
+      </article>
+      <article class="card visit-card">
+        <h2>{en ? 'Highlights' : 'أبرز ما يستحق المشاهدة'}</h2>
+        <p>{landmark.view[lang]}</p>
+      </article>
+    </div>
+
+    <article class="card visit-card" id="about-landmark">
+      <h2>{en ? `About ${landmark.name.en}` : `عن ${landmark.name.ar}`}</h2>
+      <p>{stewardship}</p>
+      <a href={landmark.contextSource}>{en ? 'Source for this landmark' : 'المصدر عن هذا المعلم'}</a>
+    </article>
+
+    <article class="card visit-card" id="landmark-facts">
+      <h2>{en ? 'Basic information' : 'المعلومات الأساسية'}</h2>
+      <dl class="facts">
+        <dt>{en ? 'Landmark' : 'اسم المعلم'}</dt><dd>{landmark.name[lang]}</dd>
+        <dt>{en ? 'Address' : 'العنوان'}</dt><dd>{landmark.address[lang]}</dd>
+        <dt>{en ? 'Type of visit' : 'نوع الزيارة'}</dt><dd>{plan.type[lang]}</dd>
+        {landmark.operator && <><dt>{en ? 'Managed by' : 'الجهة المشرفة'}</dt><dd>{landmark.operator[lang]}</dd></>}
+        <dt>{en ? 'Visit information' : 'معلومات الزيارة'}</dt><dd><a href={landmark.info}>{sourceLabel}</a></dd>
+      </dl>
+    </article>
+
+    <div class="detail-grid">
+      <article class="card visit-card" id="landmark-hours">
+        <h2>{en ? 'Opening hours' : 'ساعات الزيارة'}</h2>
+        <p><bdi>{(landmark.timing ?? plan.hours)[lang]}</bdi></p>
+        {plan.url && <a href={plan.url}>{sourceLabel}</a>}
+      </article>
+      <article class="card visit-card" id="landmark-admission">
+        <h2>{en ? 'Tickets and prices' : 'التذاكر والأسعار'}</h2>
+        <p>{plan.fee[lang]}</p>
+        {plan.url && <a href={plan.url}>{en ? 'Booking and admission details' : 'تفاصيل الحجز والدخول'}</a>}
+      </article>
+      <article class="card visit-card" id="landmark-transport">
+        <h2>{en ? 'Getting there' : 'وسائل الوصول'}</h2>
+        <p>{landmark.transport[lang]}</p>
+        <a href={mapUrl}>{mapLabel}</a>
+      </article>
+    </div>
+
+    <article class="card visit-card" id="landmark-discovery">
+      <h2>{en ? 'History, architecture and experience' : 'التاريخ والعمارة وتجربة الزيارة'}</h2>
+      <p>{history}</p>
+      <p>{landmark.answer[lang]}</p>
+    </article>
+
+    <article class="card visit-card" id="landmark-route">
+      <h2>{en ? 'Suggested visit route' : 'مسار الزيارة المقترح'}</h2>
+      <ol>{landmark.walk.map((step) => <li>{step[lang]}</li>)}</ol>
+      <a href={mapUrl}>{mapLabel}</a>
+    </article>
+
+    <article class="card visit-card" id="landmark-etiquette">
+      <h2>{en ? 'Before you go' : 'قبل الانطلاق'}</h2>
+      <p>{plan.answer[lang]}</p>
+    </article>
+
+    <article class="card visit-card" id="landmark-photography">
+      <h2>{en ? 'Viewpoint and photography' : 'نقطة المشاهدة والتصوير'}</h2>
+      <p>{plan.photoTip[lang]}</p>
+      <figure>
+        <img src={photo} alt={landmark.name[lang]} loading="lazy" decoding="async" />
+        {photoSource && (
+          <figcaption>{landmark.credit && <bdi>{landmark.credit} · </bdi>}<a href={photoSource}>{commonsFile ? 'Wikimedia Commons' : (en ? 'Photo source' : 'مصدر الصورة')}</a></figcaption>
+        )}
+      </figure>
+    </article>
+
+    <article class="card visit-card" id="landmark-stay">
+      <h2>{en ? 'Where to stay' : 'أين تقيم؟'}</h2>
+      <p>{plan.lodging[lang]}</p>
+    </article>
+
+    <article class="card visit-card" id="landmark-reviews">
+      <h2>{en ? 'Visitor reviews' : 'آراء الزوار'}</h2>
+      <a href={mapUrl}>{en ? 'Read visitor reviews on Google Maps' : 'اقرأ آراء الزوار على خرائط Google'}</a>
+    </article>
+
+    <article class="card visit-card" id="landmark-directions">
+      <h2>{en ? 'Address and map' : 'العنوان والخريطة'}</h2>
+      <p>{landmark.address[lang]}</p>
+      <a href={mapUrl}>{mapLabel}</a>
+    </article>
+  </div>
+</section>
+
+<style>
+  .detail-flow, .detail-grid { display: grid; gap: 1rem; }
+  .detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .visit-card { padding: 1.5rem; min-width: 0; }
+  .visit-card h2 { margin: 0 0 .65rem; color: #3a2418; font-size: clamp(1.2rem, 2vw, 1.55rem); }
+  .visit-card p, .visit-card li { color: #5d4b3d; }
+  .visit-card ol { padding-inline-start: 1.3rem; list-style: decimal; }
+  .visit-card li + li { margin-top: .5rem; }
+  .visit-card figure { margin: 1rem 0 0; }
+  .visit-card img { display: block; width: 100%; max-width: 960px; height: auto; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: .55rem 1rem; }
+  .facts dt { font-weight: 800; }
+  .facts dd { margin: 0; }
+  @media (max-width: 780px) { .detail-grid { grid-template-columns: 1fr; } }
+</style>

@@ -290,16 +290,16 @@ const landmarks: Landmark[] = [
       "ar": "مركز الشيخ عبدالله السالم الثقافي"
     },
     "address": {
-      "en": "Gulf Road, Al Shaab",
-      "ar": "طريق الخليج، الشعب"
+      "en": "Baghdad Street, Salmiya",
+      "ar": "شارع بغداد، السالمية"
     },
     "intro": {
       "en": "The campus brings natural history, science, space and cultural exhibitions together.",
       "ar": "يجمع المجمع معارض التاريخ الطبيعي والعلوم والفضاء والثقافة."
     },
     "transport": {
-      "en": "Travel to the Al Shaab campus and choose your museum at the entrance before starting the visit.",
-      "ar": "توجه إلى مجمع الشعب واختر المتحف الذي تريد زيارته عند المدخل."
+      "en": "Approach the campus from Baghdad Street in Salmiya and choose your museum at the entrance before starting the visit.",
+      "ar": "توجه إلى المجمع من شارع بغداد في السالمية واختر المتحف الذي تريد زيارته عند المدخل."
     },
     "view": {
       "en": "Choose one collection for a short visit and use the courtyard to regroup before moving on.",
