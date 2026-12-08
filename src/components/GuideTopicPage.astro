@@ -4,6 +4,7 @@ import { ATTRACTION, SITE_NAME, SITE_NAME_AR } from '../data/site';
 import { getGuideHref, getGuidePage, localize } from '../data/guidePages';
 import { getGuideDetail, localizeDetail } from '../data/guidePageDetails';
 import { getGuideFacts, getGuideFaqs, localizeSeoText } from '../data/guidePageSeo';
+import { landmarkBySlug } from '../data/nearbyLandmarks';
 import type { GuidePage } from '../data/guidePages';
 import type { Lang } from '../i18n/ui';
 
@@ -21,7 +22,7 @@ const pageTitle = localize(guide.seoTitle, lang);
 const pageDescription = localize(guide.description, lang);
 const detail = getGuideDetail(guide.slug);
 const facts = getGuideFacts(guide.slug);
-const faqs = getGuideFaqs(guide.slug);
+
 const relatedGuides = guide.related.map((slug) => getGuidePage(slug)).filter(Boolean) as GuidePage[];
 const homeLabel = isEn ? 'Home' : 'الرئيسية';
 const relatedLabel = isEn ? 'Related guides' : 'أدلة مرتبطة';
@@ -32,7 +33,131 @@ const checklistLabel = isEn ? 'Practical checklist' : 'قائمة عملية';
 const factsLabel = isEn ? 'Key facts' : 'حقائق سريعة';
 const contentsLabel = isEn ? 'Page guide' : 'دليل الصفحة';
 const faqLabel = isEn ? 'Common questions' : 'أسئلة شائعة';
-const heroImage = '/images/souk-al-mubarakiya-night.jpg';
+type VisitText = { ar: string; en: string };
+type Visit = {
+  name: VisitText;
+  address: VisitText;
+  operator?: VisitText;
+  timing?: VisitText;
+  transport: VisitText;
+  info: string;
+  file?: string;
+  credit?: string;
+};
+const visits: Record<string, Visit> = {
+  "nearby/grand-mosque": {
+    "name": {
+      "ar": "المسجد الكبير",
+      "en": "Grand Mosque of Kuwait"
+    },
+    "address": {
+      "ar": "شارع الخليج العربي، مدينة الكويت",
+      "en": "Arabian Gulf Street, Kuwait City"
+    },
+    "operator": {
+      "ar": "إدارة المسجد الكبير، وزارة الأوقاف والشؤون الإسلامية",
+      "en": "Grand Mosque Department, Ministry of Awqaf and Islamic Affairs"
+    },
+    "timing": {
+      "ar": "اختر موعد الجولة في النموذج الرسمي. المواعيد الاعتيادية من الأحد إلى الخميس.",
+      "en": "Choose a tour slot in the official form. Regular tours run Sunday to Thursday."
+    },
+    "transport": {
+      "ar": "من السوق، توجه إلى شارع الخليج ثم اتبع الخريطة إلى مدخل الزوار. استخدم المعابر المحددة.",
+      "en": "From the souk, head toward Gulf Street and follow the map to the visitor entrance. Use marked crossings."
+    },
+    "info": "https://eservices.awqaf.gov.kw/MinistryServicesGate/frames/VisitRequestFormIndividual/form",
+    "file": "Kuwait_City_Grand_Mosque_Exterior_South_Facade_1.jpg",
+    "credit": "Zairon"
+  },
+  "nearby/kuwait-national-museum": {
+    "name": {
+      "ar": "متحف الكويت الوطني",
+      "en": "Kuwait National Museum"
+    },
+    "address": {
+      "ar": "شارع الخليج العربي، مدينة الكويت",
+      "en": "Arabian Gulf Street, Kuwait City"
+    },
+    "operator": {
+      "ar": "المجلس الوطني للثقافة والفنون والآداب",
+      "en": "National Council for Culture, Arts and Letters"
+    },
+    "timing": {
+      "ar": "اتصل بالمتحف على 22432020 للاستفسار عن القاعات المتاحة في يوم الزيارة.",
+      "en": "Call the museum on 22432020 for galleries open on the day of your visit."
+    },
+    "transport": {
+      "ar": "حدد متحف الكويت الوطني نقطة وصول لسيارة الأجرة، ثم تابع إلى بيت السدو المجاور سيرًا.",
+      "en": "Set Kuwait National Museum as your taxi drop-off, then continue on foot to neighboring Sadu House."
+    },
+    "info": "https://www.nccal.gov.kw/en/museums",
+    "file": "Kwnmuseum.jpg",
+    "credit": "Kuwaitsoccer"
+  },
+  "nearby/sadu-house": {
+    "name": {
+      "ar": "بيت السدو",
+      "en": "Sadu House"
+    },
+    "address": {
+      "ar": "شارع الخليج العربي، القبلة، بجوار متحف الكويت الوطني",
+      "en": "Arabian Gulf Street, Qibla, beside Kuwait National Museum"
+    },
+    "operator": {
+      "ar": "جمعية السدو",
+      "en": "Al Sadu Society"
+    },
+    "timing": {
+      "ar": "08:00–13:00 و16:00–20:00 بحسب الجمعية. يعرض موقع الجمعية أوقات رمضان والعطلات.",
+      "en": "08:00–13:00 and 16:00–20:00 according to the society. Its website lists Ramadan and holiday hours."
+    },
+    "transport": {
+      "ar": "من المتحف الوطني، تابع على الرصيف نحو مدخل بيت السدو المطل على شارع الخليج.",
+      "en": "From the National Museum, follow the sidewalk to the Sadu House entrance on Gulf Street."
+    },
+    "info": "https://alsadu.org.kw/museum/",
+    "file": "Beitalsadu.jpg",
+    "credit": "xiquinhosilva"
+  },
+  "nearby/seif-palace": {
+    "name": {
+      "ar": "قصر السيف",
+      "en": "Seif Palace"
+    },
+    "address": {
+      "ar": "شارع الخليج العربي، مدينة الكويت",
+      "en": "Arabian Gulf Street, Kuwait City"
+    },
+    "timing": {
+      "ar": "خطط لمشاهدة برج الساعة من الطريق العام والتزم بتعليمات الموقع.",
+      "en": "Plan to view the clock tower from the public street and follow posted instructions."
+    },
+    "transport": {
+      "ar": "من جهة المسجد الكبير، تابع على الأرصفة العامة بمحاذاة شارع الخليج والتزم بالمعابر المحددة.",
+      "en": "From the Grand Mosque area, follow public sidewalks along Gulf Street and use marked crossings."
+    },
+    "info": "https://commons.wikimedia.org/wiki/File:Seifpalace.jpg",
+    "file": "Seifpalace.jpg",
+    "credit": "xiquinhosilva"
+  }
+};
+const landmark = landmarkBySlug.get(guide.slug);
+const faqs = landmark ? [
+  { question: { ar: 'أين يقع المعلم؟', en: 'Where is it located?' }, answer: landmark.address },
+  { question: { ar: 'كيف أصل إلى المعلم؟', en: 'How do I get there?' }, answer: landmark.transport },
+  { question: { ar: 'بم يشتهر المعلم؟', en: 'What is it known for?' }, answer: landmark.intro },
+  { question: { ar: 'ما التفاصيل التي تستحق المشاهدة؟', en: 'What details should I look for?' }, answer: landmark.view },
+  { question: { ar: 'أين أجد آراء الزوار؟', en: 'Where can I read visitor reviews?' }, answer: { ar: 'افتح رابط خرائط Google في أعلى الصفحة ثم اختر قسم المراجعات.', en: 'Open the Google Maps link at the top of this page and select Reviews.' } }
+] : getGuideFaqs(guide.slug);
+const visit: Visit | undefined = landmark ?? visits[guide.slug];
+const mapUrl = visit
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${visit.name.en}, ${visit.address.en}, Kuwait`)}`
+  : ATTRACTION.mapsShareUrl;
+const commonsFile = visit?.file ? encodeURIComponent(visit.file) : undefined;
+const photo = landmark || guide.slug === 'nearby/seif-palace' ? `/images/${guide.slug}.webp` : (commonsFile ? `https://commons.wikimedia.org/wiki/Special:FilePath/${commonsFile}?width=960` : undefined);
+const photoSource = landmark?.source ?? (commonsFile ? `https://commons.wikimedia.org/wiki/File:${commonsFile}` : undefined);
+const heroImage = photo ?? (visit ? undefined : '/images/souk-al-mubarakiya-night.jpg');
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -55,8 +180,8 @@ const webPageSchema = {
   },
   about: {
     '@type': 'TouristAttraction',
-    name: isEn ? ATTRACTION.fullName : ATTRACTION.fullNameAr,
-    ...(site ? { url: `${site}/` } : {})
+    name: visit ? visit.name[lang] : isEn ? ATTRACTION.fullName : ATTRACTION.fullNameAr,
+    ...(visit ? { hasMap: mapUrl, address: visit.address[lang], ...(photo ? { image: photo } : {}) } : site ? { url: `${site}/` } : {})
   }
 };
 const faqSchema = faqs.length
@@ -79,7 +204,7 @@ const faqSchema = faqs.length
   description={pageDescription}
   path={pagePath}
   image={heroImage}
-  imageAlt={isEn ? 'Souk Al-Mubarakiya at night in Kuwait City' : 'سوق المباركية ليلًا في مدينة الكويت'}
+  imageAlt={visit?.name[lang] ?? (isEn ? 'Souk Al-Mubarakiya at night in Kuwait City' : 'سوق المباركية ليلًا في مدينة الكويت')}
   lang={lang}
   siteName={isEn ? SITE_NAME : SITE_NAME_AR}
   jsonLd={[breadcrumbSchema, webPageSchema, ...(faqSchema ? [faqSchema] : [])]}
@@ -102,18 +227,38 @@ const faqSchema = faqs.length
       <aside class="card topic-aside">
         <p class="aside-label">{overviewLabel}</p>
         <p>{localize(guide.intro, lang)}</p>
-        <a class="map-link" href={ATTRACTION.mapsShareUrl} rel="noopener noreferrer">
-          {isEn ? 'Open the market map' : 'افتح خريطة السوق'}
+        <a class="map-link" href={mapUrl} rel="noopener noreferrer">
+          {visit ? (isEn ? 'Open this landmark on Google Maps' : 'افتح خريطة المعلم على خرائط Google') : (isEn ? 'Open the market map' : 'افتح خريطة السوق')}
         </a>
       </aside>
     </div>
   </section>
 
-  <section class="topic-facts">
+  {visit && (
+    <section class="topic-facts">
+      <div class="wrap">
+        <h2 class="section-title">{isEn ? 'Plan your visit' : 'خطط للزيارة'}</h2>
+        <dl class="facts-grid">
+          {visit.operator && <div class="card fact-card"><dt>{isEn ? 'Managed by' : 'الجهة المشرفة'}</dt><dd>{visit.operator[lang]}</dd></div>}
+          <div class="card fact-card"><dt>{isEn ? 'Address' : 'العنوان'}</dt><dd>{visit.address[lang]}</dd></div>
+          {visit.timing && <div class="card fact-card"><dt>{isEn ? 'Visiting hours and access' : 'أوقات الزيارة والدخول'}</dt><dd><bdi>{visit.timing[lang]}</bdi></dd></div>}
+          <div class="card fact-card"><dt>{isEn ? 'Getting there' : 'الوصول إلى الموقع'}</dt><dd>{visit.transport[lang]}</dd></div>
+          <div class="card fact-card"><dt>{isEn ? 'Visitor reviews' : 'آراء الزوار'}</dt><dd><a href={mapUrl}>{isEn ? 'Read reviews on Google Maps' : 'اقرأ آراء الزوار على خرائط Google'}</a></dd></div>
+          <div class="card fact-card"><dt>{isEn ? 'Visit information' : 'معلومات الزيارة'}</dt><dd><a href={visit.info}>{isEn ? 'Open the visitor reference' : 'افتح مرجع الزيارة'}</a></dd></div>
+        </dl>
+        {photo && <figure class="card fact-card place-photo">
+          <img src={photo} alt={visit.name[lang]} loading="lazy" decoding="async" />
+          <figcaption>{visit.credit && `${visit.credit} · `}<a href={photoSource}>{commonsFile ? 'Wikimedia Commons' : (isEn ? 'Photo source' : 'مصدر الصورة')}</a></figcaption>
+        </figure>}
+      </div>
+    </section>
+  )}
+
+  {!landmark && <section class="topic-facts">
     <div class="wrap">
       <p class="eyebrow">{factsLabel}</p>
       <div class="facts-grid">
-        {facts.map((fact) => (
+        {(landmark ? [] : facts).map((fact) => (
           <article class="card fact-card">
             <small>{localizeSeoText(fact.label, lang)}</small>
             <strong>{localizeSeoText(fact.value, lang)}</strong>
@@ -121,7 +266,7 @@ const faqSchema = faqs.length
         ))}
       </div>
     </div>
-  </section>
+  </section>}
 
   <section class="section topic-contents">
     <div class="wrap">
@@ -173,7 +318,7 @@ const faqSchema = faqs.length
     </div>
   </section>
 
-  <section class="section sand">
+  {!landmark && <section class="section sand">
     <div class="wrap insight-grid">
       <article class="card insight-card">
         <p class="eyebrow">{localizeDetail(detail.audienceTitle, lang)}</p>
@@ -188,9 +333,9 @@ const faqSchema = faqs.length
         <p>{localizeDetail(detail.sourceBody, lang)}</p>
       </article>
     </div>
-  </section>
+  </section>}
 
-  <section class="section">
+  {!landmark && <section class="section">
     <div class="wrap">
       <p class="eyebrow">{checklistLabel}</p>
       <h2 class="section-title">{localizeDetail(detail.checklistTitle, lang)}</h2>
@@ -203,9 +348,9 @@ const faqSchema = faqs.length
         ))}
       </div>
     </div>
-  </section>
+  </section>}
 
-  <section class="section sand">
+  {!landmark && <section class="section sand">
     <div class="wrap verify-grid">
       <div>
         <p class="eyebrow">{verifyLabel}</p>
@@ -215,7 +360,7 @@ const faqSchema = faqs.length
         <p>{localize(guide.verify, lang)}</p>
       </div>
     </div>
-  </section>
+  </section>}
 
   <section class="section">
     <div class="wrap">
@@ -252,6 +397,10 @@ const faqSchema = faqs.length
   .fact-card { padding: 18px 20px; }
   .fact-card small { display: block; color: #806d5c; margin-bottom: 4px; }
   .fact-card strong { color: #3a2418; font-size: 1rem; }
+  .fact-card dt { font-weight: 800; }
+  .fact-card dd { margin-inline-start: 0; }
+  .place-photo { margin-inline: 0; }
+  .place-photo img { display: block; width: 100%; max-width: 960px; height: auto; }
   .topic-contents { padding-top: 34px; }
   .contents-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
   .contents-card { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; text-decoration: none; padding: 18px 20px; }
