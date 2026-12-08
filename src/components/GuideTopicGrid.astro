@@ -21,6 +21,7 @@ const totalPages = featured.length;
         ? 'These focused pages expand the site from a homepage into a full guide library covering timing, access, heritage, shopping, food, nearby landmarks and route planning.'
         : 'هذه الصفحات المتخصصة توسّع الموقع من صفحة رئيسية واحدة إلى مكتبة أدلة كاملة تغطي التوقيت والوصول والتاريخ والتسوق والطعام والمعالم القريبة وخطط المسارات.'}
     </p>
+    <p><a href="#nearby-landmarks">{isEn ? 'Explore nearby landmarks' : 'استكشف المعالم القريبة'}</a></p>
     <div class="topic-grid">
       {featured.map((guide) => (
         <a class="card topic-card" href={getGuideHref(guide.slug, lang)}>

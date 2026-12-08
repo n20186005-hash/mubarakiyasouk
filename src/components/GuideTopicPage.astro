@@ -144,15 +144,15 @@ const visits: Record<string, Visit> = {
 };
 const landmark = landmarkBySlug.get(guide.slug);
 const faqs = landmark ? [
+  { question: landmark.question, answer: landmark.answer },
   { question: { ar: 'أين يقع المعلم؟', en: 'Where is it located?' }, answer: landmark.address },
   { question: { ar: 'كيف أصل إلى المعلم؟', en: 'How do I get there?' }, answer: landmark.transport },
-  { question: { ar: 'بم يشتهر المعلم؟', en: 'What is it known for?' }, answer: landmark.intro },
   { question: { ar: 'ما التفاصيل التي تستحق المشاهدة؟', en: 'What details should I look for?' }, answer: landmark.view },
   { question: { ar: 'أين أجد آراء الزوار؟', en: 'Where can I read visitor reviews?' }, answer: { ar: 'افتح رابط خرائط Google في أعلى الصفحة ثم اختر قسم المراجعات.', en: 'Open the Google Maps link at the top of this page and select Reviews.' } }
 ] : getGuideFaqs(guide.slug);
 const visit: Visit | undefined = landmark ?? visits[guide.slug];
 const mapUrl = visit
-  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${visit.name.en}, ${visit.address.en}, Kuwait`)}`
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${visit.name.en}, ${visit.address.en}${/\bKuwait\b/i.test(visit.address.en) ? '' : ', Kuwait'}`)}`
   : ATTRACTION.mapsShareUrl;
 const commonsFile = visit?.file ? encodeURIComponent(visit.file) : undefined;
 const photo = landmark || guide.slug === 'nearby/seif-palace' ? `/images/${guide.slug}.webp` : (commonsFile ? `https://commons.wikimedia.org/wiki/Special:FilePath/${commonsFile}?width=960` : undefined);
@@ -234,6 +234,19 @@ const faqSchema = faqs.length
     </div>
   </section>
 
+  {landmark && (
+    <section class="topic-facts" id="about-landmark">
+      <div class="wrap">
+        <article class="card fact-card">
+          <p class="eyebrow">{isEn ? 'History and stewardship' : 'تاريخ المعلم والجهة المشرفة'}</p>
+          <h2 class="section-title">{isEn ? `About ${landmark.name.en}` : `عن ${landmark.name.ar}`}</h2>
+          <p>{landmark.context[lang]}</p>
+          <a href={landmark.contextSource}>{isEn ? 'Source for this landmark' : 'المصدر عن هذا المعلم'}</a>
+        </article>
+      </div>
+    </section>
+  )}
+
   {visit && (
     <section class="topic-facts">
       <div class="wrap">
@@ -300,6 +313,18 @@ const faqSchema = faqs.length
       ))}
     </div>
   </section>
+
+  {landmark && (
+    <section class="section" id="landmark-route">
+      <div class="wrap">
+        <article class="card fact-card">
+          <h2 class="section-title">{isEn ? 'Suggested visit route' : 'مسار الزيارة المقترح'}</h2>
+          <ol>{landmark.walk.map((step) => <li>{step[lang]}</li>)}</ol>
+          <a href={mapUrl}>{isEn ? 'Find this landmark on Google Maps' : 'اعثر على المعلم على خرائط Google'}</a>
+        </article>
+      </div>
+    </section>
+  )}
 
   <section class="section sand">
     <div class="wrap faq-wrap">
