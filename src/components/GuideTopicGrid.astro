@@ -7,14 +7,15 @@ interface Props {
 }
 
 const { lang = 'ar' } = Astro.props;
-const featured = GUIDE_PAGES;
+const nearby = GUIDE_PAGES.filter(({ slug }) => slug.startsWith('nearby/'));
+const featured = GUIDE_PAGES.filter(({ slug }) => !slug.startsWith('nearby/'));
 const isEn = lang === 'en';
 const totalPages = featured.length;
 ---
 <section class="section topic-grid-section">
   <div class="wrap">
     <p class="eyebrow">{isEn ? 'Expanded pages' : 'الصفحات المتخصصة'}</p>
-    <h2 class="section-title">{isEn ? `Browse the full ${totalPages}-page guide system` : `تصفّح شبكة الأدلة الكاملة المكوّنة من ${totalPages} صفحة`}</h2>
+    <h2 class="section-title">{isEn ? `Browse ${totalPages} market guides` : `تصفّح ${totalPages} دليلا عن السوق`}</h2>
     <p class="lead">
       {isEn
         ? 'These focused pages expand the site from a homepage into a full guide library covering timing, access, heritage, shopping, food, nearby landmarks and route planning.'
@@ -29,10 +30,20 @@ const totalPages = featured.length;
         </a>
       ))}
     </div>
+    <h2 class="section-title nearby-title" id="nearby-landmarks">{isEn ? 'Nearby landmarks' : 'المعالم القريبة'}</h2>
+    <div class="topic-grid">
+      {nearby.map((guide) => (
+        <a class="card topic-card" href={getGuideHref(guide.slug, lang)}>
+          <strong>{localize(guide.title, lang)}</strong>
+          <p>{localize(guide.description, lang)}</p>
+        </a>
+      ))}
+    </div>
   </div>
 </section>
 
 <style>
+  .nearby-title { margin-top: 2rem; }
   .topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
   .topic-card { display: block; text-decoration: none; padding: 22px; }
   .topic-card small { display: block; color: #806d5c; margin-bottom: 5px; }
