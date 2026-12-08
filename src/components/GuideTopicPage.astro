@@ -4,6 +4,7 @@ import { ATTRACTION, SITE_NAME, SITE_NAME_AR } from '../data/site';
 import { getGuideHref, getGuidePage, localize } from '../data/guidePages';
 import { getGuideDetail, localizeDetail } from '../data/guidePageDetails';
 import { getGuideFacts, getGuideFaqs, localizeSeoText } from '../data/guidePageSeo';
+import { landmarkBySlug } from '../data/nearbyLandmarks';
 import type { GuidePage } from '../data/guidePages';
 import type { Lang } from '../i18n/ui';
 
@@ -21,7 +22,7 @@ const pageTitle = localize(guide.seoTitle, lang);
 const pageDescription = localize(guide.description, lang);
 const detail = getGuideDetail(guide.slug);
 const facts = getGuideFacts(guide.slug);
-const faqs = getGuideFaqs(guide.slug);
+
 const relatedGuides = guide.related.map((slug) => getGuidePage(slug)).filter(Boolean) as GuidePage[];
 const homeLabel = isEn ? 'Home' : 'الرئيسية';
 const relatedLabel = isEn ? 'Related guides' : 'أدلة مرتبطة';
@@ -37,7 +38,7 @@ type Visit = {
   name: VisitText;
   address: VisitText;
   operator?: VisitText;
-  timing: VisitText;
+  timing?: VisitText;
   transport: VisitText;
   info: string;
   file?: string;
@@ -141,12 +142,21 @@ const visits: Record<string, Visit> = {
     "credit": "xiquinhosilva"
   }
 };
-const visit = visits[guide.slug];
+const landmark = landmarkBySlug.get(guide.slug);
+const faqs = landmark ? [
+  { question: { ar: 'أين يقع المعلم؟', en: 'Where is it located?' }, answer: landmark.address },
+  { question: { ar: 'كيف أصل إلى المعلم؟', en: 'How do I get there?' }, answer: landmark.transport },
+  { question: { ar: 'بم يشتهر المعلم؟', en: 'What is it known for?' }, answer: landmark.intro },
+  { question: { ar: 'ما التفاصيل التي تستحق المشاهدة؟', en: 'What details should I look for?' }, answer: landmark.view },
+  { question: { ar: 'أين أجد آراء الزوار؟', en: 'Where can I read visitor reviews?' }, answer: { ar: 'افتح رابط خرائط Google في أعلى الصفحة ثم اختر قسم المراجعات.', en: 'Open the Google Maps link at the top of this page and select Reviews.' } }
+] : getGuideFaqs(guide.slug);
+const visit: Visit | undefined = landmark ?? visits[guide.slug];
 const mapUrl = visit
-  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${visit.name.en}, Kuwait City, Kuwait`)}`
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${visit.name.en}, ${visit.address.en}, Kuwait`)}`
   : ATTRACTION.mapsShareUrl;
 const commonsFile = visit?.file ? encodeURIComponent(visit.file) : undefined;
-const photo = commonsFile ? `https://commons.wikimedia.org/wiki/Special:FilePath/${commonsFile}?width=960` : undefined;
+const photo = guide.slug === 'nearby/seif-palace' ? '/images/nearby/seif-palace.webp' : landmark?.photo ?? (commonsFile ? `https://commons.wikimedia.org/wiki/Special:FilePath/${commonsFile}?width=960` : undefined);
+const photoSource = landmark?.source ?? (commonsFile ? `https://commons.wikimedia.org/wiki/File:${commonsFile}` : undefined);
 const heroImage = photo ?? (visit ? undefined : '/images/souk-al-mubarakiya-night.jpg');
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -231,24 +241,24 @@ const faqSchema = faqs.length
         <dl class="facts-grid">
           {visit.operator && <div class="card fact-card"><dt>{isEn ? 'Managed by' : 'الجهة المشرفة'}</dt><dd>{visit.operator[lang]}</dd></div>}
           <div class="card fact-card"><dt>{isEn ? 'Address' : 'العنوان'}</dt><dd>{visit.address[lang]}</dd></div>
-          <div class="card fact-card"><dt>{isEn ? 'Visiting hours and access' : 'أوقات الزيارة والدخول'}</dt><dd><bdi>{visit.timing[lang]}</bdi></dd></div>
+          {visit.timing && <div class="card fact-card"><dt>{isEn ? 'Visiting hours and access' : 'أوقات الزيارة والدخول'}</dt><dd><bdi>{visit.timing[lang]}</bdi></dd></div>}
           <div class="card fact-card"><dt>{isEn ? 'Getting there' : 'الوصول إلى الموقع'}</dt><dd>{visit.transport[lang]}</dd></div>
           <div class="card fact-card"><dt>{isEn ? 'Visitor reviews' : 'آراء الزوار'}</dt><dd><a href={mapUrl}>{isEn ? 'Read reviews on Google Maps' : 'اقرأ آراء الزوار على خرائط Google'}</a></dd></div>
           <div class="card fact-card"><dt>{isEn ? 'Visit information' : 'معلومات الزيارة'}</dt><dd><a href={visit.info}>{isEn ? 'Open the visitor reference' : 'افتح مرجع الزيارة'}</a></dd></div>
         </dl>
         {photo && <figure class="card fact-card place-photo">
           <img src={photo} alt={visit.name[lang]} loading="lazy" decoding="async" />
-          <figcaption>{visit.credit && `${visit.credit} · `}<a href={`https://commons.wikimedia.org/wiki/File:${commonsFile}`}>Wikimedia Commons</a></figcaption>
+          <figcaption>{visit.credit && `${visit.credit} · `}<a href={photoSource}>{commonsFile ? 'Wikimedia Commons' : (isEn ? 'Photo source' : 'مصدر الصورة')}</a></figcaption>
         </figure>}
       </div>
     </section>
   )}
 
-  <section class="topic-facts">
+  {!landmark && <section class="topic-facts">
     <div class="wrap">
       <p class="eyebrow">{factsLabel}</p>
       <div class="facts-grid">
-        {facts.map((fact) => (
+        {(landmark ? [] : facts).map((fact) => (
           <article class="card fact-card">
             <small>{localizeSeoText(fact.label, lang)}</small>
             <strong>{localizeSeoText(fact.value, lang)}</strong>
@@ -256,7 +266,7 @@ const faqSchema = faqs.length
         ))}
       </div>
     </div>
-  </section>
+  </section>}
 
   <section class="section topic-contents">
     <div class="wrap">
@@ -308,7 +318,7 @@ const faqSchema = faqs.length
     </div>
   </section>
 
-  <section class="section sand">
+  {!landmark && <section class="section sand">
     <div class="wrap insight-grid">
       <article class="card insight-card">
         <p class="eyebrow">{localizeDetail(detail.audienceTitle, lang)}</p>
@@ -323,9 +333,9 @@ const faqSchema = faqs.length
         <p>{localizeDetail(detail.sourceBody, lang)}</p>
       </article>
     </div>
-  </section>
+  </section>}
 
-  <section class="section">
+  {!landmark && <section class="section">
     <div class="wrap">
       <p class="eyebrow">{checklistLabel}</p>
       <h2 class="section-title">{localizeDetail(detail.checklistTitle, lang)}</h2>
@@ -338,9 +348,9 @@ const faqSchema = faqs.length
         ))}
       </div>
     </div>
-  </section>
+  </section>}
 
-  <section class="section sand">
+  {!landmark && <section class="section sand">
     <div class="wrap verify-grid">
       <div>
         <p class="eyebrow">{verifyLabel}</p>
@@ -350,7 +360,7 @@ const faqSchema = faqs.length
         <p>{localize(guide.verify, lang)}</p>
       </div>
     </div>
-  </section>
+  </section>}
 
   <section class="section">
     <div class="wrap">

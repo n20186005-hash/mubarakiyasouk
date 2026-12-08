@@ -1,16 +1,8 @@
 ---
 import GuideTopicPage from '../../../components/GuideTopicPage.astro';
-import { GUIDE_PAGES } from '../../../data/guidePages';
+import { getGuidePage } from '../../../data/guidePages';
 
-export function getStaticPaths() {
-  return GUIDE_PAGES
-    .filter((guide) => guide.slug.startsWith('shopping/'))
-    .map((guide) => ({
-      params: { slug: guide.slug.split('/')[1] },
-      props: { guide }
-    }));
-}
-
-const { guide } = Astro.props;
+const guide = getGuidePage(`shopping/${Astro.params.slug}`);
+if (!guide) return Astro.rewrite('/404/');
 ---
 <GuideTopicPage guide={guide} lang="en" />
