@@ -257,7 +257,7 @@ const faqSchema = faqs.length
         </dl>
         {photo && <figure class="card fact-card place-photo">
           <img src={photo} alt={visit.name[lang]} loading="lazy" decoding="async" />
-          <figcaption>{visit.credit && `${visit.credit} · `}<a href={photoSource}>{commonsFile ? 'Wikimedia Commons' : (isEn ? 'Photo source' : 'مصدر الصورة')}</a></figcaption>
+          <figcaption>{visit.credit && <bdi>{visit.credit} · </bdi>}<a href={photoSource}>{commonsFile ? (isEn ? 'Wikimedia Commons' : 'ويكيميديا كومنز') : (isEn ? 'Photo source' : 'مصدر الصورة')}</a></figcaption>
         </figure>}
       </div>
     </section>

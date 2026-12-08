@@ -97,7 +97,7 @@ const mapLabel = en ? 'Open this landmark on Google Maps' : 'افتح خريطة
       <figure>
         <img src={photo} alt={landmark.name[lang]} loading="lazy" decoding="async" />
         {photoSource && (
-          <figcaption>{landmark.credit && <bdi>{landmark.credit} · </bdi>}<a href={photoSource}>{commonsFile ? 'Wikimedia Commons' : (en ? 'Photo source' : 'مصدر الصورة')}</a></figcaption>
+          <figcaption>{landmark.credit && <bdi>{landmark.credit} · </bdi>}<a href={photoSource}>{commonsFile ? (en ? 'Wikimedia Commons' : 'ويكيميديا كومنز') : (en ? 'Photo source' : 'مصدر الصورة')}</a></figcaption>
         )}
       </figure>
     </article>

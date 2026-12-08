@@ -23,7 +23,7 @@ const nav = [
     <nav aria-label={t(lang, 'nav.label')}>
       {nav.map((item) => <a href={prefix + '/' + item.href}>{t(lang, item.key)}</a>)}
     </nav>
-    <div class="lang" aria-label="Language / اللغة">
+    <div class="lang" aria-label={lang === 'en' ? 'Page language' : 'لغة الصفحة'}>
       <a href={arPath} lang="ar" hreflang="ar" class={lang === 'ar' ? 'active' : ''} aria-current={lang === 'ar' ? 'true' : undefined}>العربية</a>
       <span class="dot" aria-hidden="true"></span>
       <a href={enPath} lang="en" hreflang="en" class={lang === 'en' ? 'active' : ''} aria-current={lang === 'en' ? 'true' : undefined}>English</a>
