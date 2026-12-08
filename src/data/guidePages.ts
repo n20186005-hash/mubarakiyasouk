@@ -1,4 +1,3 @@
-import { nearbyGuides } from './nearbyLandmarks';
 import type { Lang } from '../i18n/ui';
 
 type LocalizedText = {
@@ -2273,8 +2272,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       'Keep the day flexible: if one stop runs long or the heat rises, remove a landmark rather than forcing the entire programme.'
     ),
     related: ['routes/half-day-heritage', 'nearby/grand-mosque', 'nearby/seif-palace']
-  },
-  ...nearbyGuides
+  }
 ];
 
 export function getGuidePage(slug: string): GuidePage | undefined {
